@@ -1,0 +1,111 @@
+h1. DATM Input File Descriptions
+
+The DATM model requires the following: 
+1. "Forcing files in NetCDF format":https://github.com/NOAA-EMC/NEMSdatm/wiki/DATM-Input-File-Descriptions#1-forcing-files
+2. "model_configure text input file":https://github.com/NOAA-EMC/NEMSdatm/wiki/DATM-Input-File-Descriptions#2-model_configure 
+3. "datm_data_table text input file":https://github.com/NOAA-EMC/NEMSdatm/wiki/DATM-Input-File-Descriptions#3-datm_data_table 
+
+Details of each are below. 
+
+h2. 1. Forcing files 
+
+The forcing files that will be read by the data atmosphere are stored in a subfolder of the run directory named DATM_INPUT. The NEMS DATM expects netcdf input files with one time per file.  The files contain all the fields for a single valid time per file,  with the valid time YYYYMMDDHH in the name: 
+<pre>
+DATM_INPUT/${filename_base}.$YYYYMMDDHH.nc
+</pre>
+
+The dimensions of the variables lon,lat dimension of the files are (iatm,jatm) which are defined in model_configure. The time variable dimension is time.   The fields are described in the following table. 
+
+|_. ESMF Standard Name |_. Variable Name in NetCDF File |_. DATM internal variable name|
+|mean_zonal_moment_flx| dusfc|	Dusfc|
+|mean_merid_moment_flx|	dvsfc|	Dvsfc|
+|inst_height_lowest|	hgt_hyblev1|	Zlowest|
+|inst_temp_height_lowest|	tmp_hyblev1	|Tlowest|
+|inst_spec_humid_height_lowest|	spfh_hyblev1	|Qlowest|
+|inst_zonal_wind_height_lowest|	ugrd_hyblev1	|Ulowest|
+|inst_merid_wind_height_lowest|	vgrd_hyblev1	|Vlowest|
+|inst_pres_height_lowest|	pres_hyblev1	|Plowest|
+|mean_down_sw_flx|	DSWRF|	Dswrf|
+|mean_down_lw_flx|	DLWRF|	Dlwrf|
+|mean_up_lw_flx|	ULWRF|	Ulwrf|
+|mean_sensi_heat_flx	|shtfl_ave	|Shtfl|
+|mean_laten_heat_flx	|lhtfl_ave	|Lhtfl|
+|mean_down_sw_vis_dir_flx|	vbdsf_ave	|Vbdsf|
+|mean_down_sw_vis_dif_flx|	vddsf_ave	|Vddsf|
+|mean_down_sw_ir_dir_flx|	nbdsf_ave	|Nbdsf|
+|mean_down_sw_ir_dif_flx|	nddsf_ave	|Nddsf|
+|inst_pres_height_surface|	psurf	|Psurf|
+|mean_prec_rate	| precp	| Prate |
+|mean_fprec_rate	|fprecp	|Snwrate|
+
+h2. 2. model_configure 
+
+In the 'model_configure' text input file the following values must be set: 
+
+|_.  variable name |_. variable description |
+| iatm |lon dimension of DATM input files |
+| jatm  | lat dimension of DATM input files |
+| cdate0  | initial CDATE (YYYYMMDDHH) |
+| nfhout | time step in hours between DATM forcing files  |
+| filename_base |  The prefix of the forcing files for the DATM |
+| dt_atmos |  datm time step in seconds|
+| atm_coupling_interval_sec |  Defines medAtmCouplingIntervalSec which defines if the ATM coupling interval with mediator (essentially allows for slow vs fast coupling sequence) |
+
+an example file: 
+
+<pre>
+iatm:             1760 
+jatm:             880
+cdate0:           2011100100
+nfhout:           6
+filename_base:    cfsr 
+dt_atmos:         900
+atm_coupling_interval_sec: 900
+</pre>
+
+Note that the NEMS Driver also uses model_configure and needs additional variables. 
+
+The options needed for the main NEMS Driver is here: 
+
+|_.  variable name  |_. variable description |
+|total_member:		|total ensemble member|
+|print_esmf:		|print message from esmf (.true./.false.)|
+|PE_MEMBER01:		|number of tasks on member 01 (ie total number of tasks) |
+|start_year:		|forecast start year|
+|start_month:		|forecast start month|
+|start_day:		|forecast start day|
+|start_hour:		|forecast start hour|
+|start_minute:		|forecast start minute|
+|start_second:		|forecast start second|
+|nhours_fcst:		|total forecast length in hours|
+|RUN_CONTINUE:		|restart(currently not used) (.false.) |
+|ENS_SPS:		|ensemble setup. (.false.) |
+		
+
+h2. 3. datm_data_table
+
+The datm_data_table is a list of the standard names and then either true/false if the standard name is included in the DATM input files.  An example datm_data_table file will look like: 
+
+<pre>
+# sources
+        mean_zonal_moment_flx  .true.
+        mean_merid_moment_flx  .true.
+           inst_height_lowest  .true.
+      inst_temp_height_lowest  .true.
+inst_spec_humid_height_lowest  .true.
+inst_zonal_wind_height_lowest  .true.
+inst_merid_wind_height_lowest  .true.
+      inst_pres_height_lowest  .true.
+             mean_down_sw_flx  .true.
+             mean_down_lw_flx  .true.
+               mean_up_lw_flx  .true.
+          mean_sensi_heat_flx  .true.
+          mean_laten_heat_flx  .true.
+     mean_down_sw_vis_dir_flx  .true.
+     mean_down_sw_vis_dif_flx  .true.
+      mean_down_sw_ir_dir_flx  .true.
+      mean_down_sw_ir_dif_flx  .true.
+     inst_pres_height_surface  .true.
+               mean_prec_rate  .true.
+              mean_fprec_rate  .true.
+</pre>
